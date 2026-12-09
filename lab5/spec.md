@@ -1,37 +1,42 @@
-# Специфікація архітектури (Component Model) — Сервіс бронювання коворкінгу
+# Архітектура (Component Diagram) — Сервіс бронювання коворкінгу
 
-## 1. Призначення та межа системи
-Система забезпечує бронювання робочих місць і просторів у коворкінгу, керування тарифами та додатковими зручностями, а також проведення оплат і сповіщень резидентів.
+## Мета
+Описати компонентну архітектуру сервісу бронювання коворкінгу: визначити межу системи, ключові компоненти (UI, API, сервіси, Data Access, БД), зовнішні інтеграції, provided/required-інтерфейси та залежності, узгоджені з логічною ER-моделлю, вимогами, взаємодією та процесом.
 
-- **Всередині межі системи:** веб/клієнтський інтерфейс (UI), публічний API-шар (API Gateway / Backend API), прикладні та доменні сервіси (`BookingService`, `WorkspaceCatalogService`, `PaymentService`, `NotificationDispatcher`), шар доступу до даних (`Data Access`) та реляційна база даних (`Database`).
-- **Зовні межі системи (зовнішні інтеграції):** платіжний шлюз (`Payment Gateway`), провайдер SMS/Email/Push (`Notification Provider`), сервіс ідентифікації/авторизації (`Identity / OAuth Provider`).
+## Межа системи та ключові компоненти
 
-## 2. Компоненти за шарами та інтерфейси
-- **UI (`Web / Resident Client`)**
-  - *Required interfaces:* `IBookingApi`, `IWorkspaceCatalogApi`, `IAuthApi`
-- **API (`Backend API / Controller Layer`)**
-  - *Provided interfaces:* `IBookingApi`, `IWorkspaceCatalogApi`, `IAuthApi`
-  - *Required interfaces:* `IBookingCommandService`, `IAvailabilityQueryService`, `IPaymentOrchestrationService`, `IIdentityTokenVerifier`
-- **Сервіси (`Domain & Application Services`)**
-  - `BookingService` — перевірка доступності, створення/скасування бронювань, застосування тарифів і зручностей (`Provided: IBookingCommandService, IAvailabilityQueryService`; `Required: IBookingRepository, IWorkspaceRepository, ITariffRepository, IPaymentOrchestrationService, INotificationService`)
-  - `PaymentService` — ініціалізація та підтвердження оплат (`Provided: IPaymentOrchestrationService`; `Required: IPaymentRepository, IPaymentGatewayClient, INotificationService`)
-  - `NotificationService` — формування й відправка сповіщень (`Provided: INotificationService`; `Required: IMessagingGatewayClient`)
-- **Data Access (`Repositories / ORM Layer`)**
-  - `BookingRepository`, `WorkspaceRepository`, `TariffRepository`, `PaymentRepository` (`Provided: IBookingRepository, IWorkspaceRepository, ITariffRepository, IPaymentRepository`; `Required: IDbConnection / QueryExecutor`)
-- **БД (`Relational Database`)**
-  - Зберігає сутності та стани домену (`Resident`, `Workspace`, `Amenity`, `TariffPlan`, `Booking`, `Payment`).
-- **Зовнішні інтеграції**
-  - `PaymentGatewayClient` -> зовнішній платіжний шлюз
-  - `MessagingGatewayClient` -> зовнішній SMS/Email провайдер
-  - `IdentityClient` -> зовнішній OAuth/Identity провайдер
+### Клієнт та API
+* **Resident / Admin UI** — клієнтський інтерфейс для пошуку робочих місць, оформлення та скасування бронювань, перегляду тарифів і оплат.
+* **Backend API / Gateway** — приймає запити від UI, перевіряє автентифікацію/права доступу, маршрутизує команди та запити до доменних сервісів.
 
-## 3. Трасування до попередніх моделей
-- **Модель даних (ER):** сутності `Resident`, `Workspace`, `Amenity`, `TariffPlan`, `Booking`, `Payment` відображаються на відповідні репозиторії `Data Access` та таблиці/схему `Database`.
-- **Вимоги:** сценарії пошуку вільного місця, бронювання з вибором зручностей/тарифу та оплати розподілені між `UI`, `API`, `BookingService` і `PaymentService`.
-- **Взаємодія та процес:** послідовність кроків (перевірка доступності -> резервування -> оплата -> підтвердження/сповіщення) реалізована залежностями між `API`, `BookingService`, `PaymentService`, `NotificationService` та зовнішніми адаптерами.
+### Сервіси (бізнес-логіка)
+* **BookingService** — керує життєвим циклом бронювань (`Booking`), перевіряє доступність просторів (`Workspace`) та застосовує активні тарифні плани (`TariffPlan`) і зручності (`Amenity`).
+* **PaymentService** — координує створення, проведення та статус оплат (`Payment`) для резидентів (`Resident`).
+* **NotificationService** — формує та надсилає сповіщення щодо підтвердження, зміни або скасування бронювання й оплати.
 
-## 4. Критерії якості та перевірки
-1. Усі внутрішні модулі згруповані у чітку межу системи, зовнішні сервіси винесені за межу.
-2. Кожен компонент має явно визначені `provided` та `required` інтерфейси й залежності без циклів.
-3. Усі ключові сутності, процеси та вимоги з попередніх лаб мають простежувану точку в архітектурі.
-4. Декларативна діаграма та її рендер повністю відповідають цьому `spec.md`.
+### Доступ до даних та сховище
+* **Data Access Layer (Repositories)** — абстрагує роботу з даними (`BookingRepository`, `WorkspaceRepository`, `TariffRepository`, `PaymentRepository`, `ResidentRepository`).
+* **Relational Database** — зберігає стан сутностей `Resident`, `Workspace`, `Booking`, `Amenity`, `Payment`, `TariffPlan`.
+
+### Зовнішні системи та інтеграції (поза межею системи)
+* **Payment Gateway** — зовнішній платіжний шлюз для проведення списань і статусів оплат.
+* **SMS / Email / Push Provider** — зовнішній сервіс доставки повідомлень резидентам.
+* **Identity / OAuth Provider** — зовнішній провайдер автентифікації та видачі токенів.
+
+## Основні інтерфейси (Provided / Required)
+* **Backend API**: *Provided* — `IBookingApi`, `IWorkspaceApi`, `IPaymentApi`; *Required* — `IBookingService`, `IPaymentService`, `ITokenVerifier`.
+* **BookingService**: *Provided* — `IBookingService`; *Required* — `IBookingRepository`, `IWorkspaceRepository`, `ITariffRepository`, `IPaymentService`, `INotificationService`.
+* **PaymentService**: *Provided* — `IPaymentService`; *Required* — `IPaymentRepository`, `IPaymentGatewayClient`, `INotificationService`.
+* **NotificationService**: *Provided* — `INotificationService`; *Required* — `IMessagingClient`.
+* **Data Access Layer**: *Provided* — `IBookingRepository`, `IWorkspaceRepository`, `ITariffRepository`, `IPaymentRepository`; *Required* — `IDbExecutor`.
+
+## Out of Scope
+* Детальна конфігурація кластерів Kubernetes, балансувальників навантаження та CI/CD-пайплайнів.
+* Внутрішня реалізація сторонніх платіжних шлюзів та поштових/SMS-провайдерів.
+* Фінансова бухгалтерська звітність поза межами статусів оплат у домені.
+
+## Вимоги до діаграми та критерії прийому
+1. Усі внутрішні компоненти згруповані всередині чіткої межі системи, а зовнішні інтеграції винесені за її межі.
+2. Кожен компонент і залежність простежуються до попередніх моделей (ER-модель, вимоги, взаємодія, процес).
+3. Для ключових компонентів чітко позначені `provided` та `required` інтерфейси й напрямок залежностей.
+4. Декларативний опис діаграми (Mermaid / PlantUML) та її візуальний рендер узгоджені з цим `spec.md`.
