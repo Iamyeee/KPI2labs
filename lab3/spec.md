@@ -1,74 +1,47 @@
-# Завдання 3 — Взаємодія (Sequence Diagram)
+# Специфікація взаємодії — Забронювати простір
 
-## 1. Обраний прецедент та сценарії (із Завдання 2)
-* **Прецедент:** `UC-1` — Оформлення бронювання робочого місця з оплатою.
-* **Сценарій 1 (Основний потік):** Успішне бронювання робочого місця з опціональним додаванням послуги (`UC-3`) та підтвердженою оплатою.
-* **Сценарій 2 (Альтернативний потік A1):** Конфлікт часу — обране робоче місце вже зайняте на вказаний інтервал.
-* **Сценарій 3 (Альтернативний потік A2):** Помилка оплати (`UC-4`) — платіжний шлюз відхиляє транзакцію, резерв автоматично скасовується.
+## 1. Обраний Use Case та сценарії з 2-ї лабораторної
+Прецедент: **Забронювати простір** (сервіс бронювання коворкінгу).
 
----
+1. **Сценарій 1: Успішне бронювання простору з опцією та оплатою**
+   - **Given:** зареєстрований резидент (`Resident`) має активний профіль і обрав вільний простір (`Workspace`) на потрібний часовий слот, а також додаткову опцію (`Amenity`).
+   - **When:** резидент підтверджує бронювання та завершує оплату (`Payment`).
+   - **Then:** система створює бронювання (`Booking`) у підтвердженому стані, фіксує оплату та прив'язує обрану опцію до цього бронювання.
 
-## 2. Учасники взаємодії (узгоджено з ER-моделлю Завдання 1)
-* `Client` (Актор: Клієнт — Гість або Резидент, відповідає сутності `Resident`)
-* `BookingController` (Контролер запитів бронювання)
-* `WorkspaceService` (Сервіс робочих місць та додаткових опцій — сутності `Workspace`, `Amenity`)
-* `BookingRepository` (Репозиторій бронювань — сутність `Booking`)
-* `PaymentService` (Сервіс платежів — сутність `Payment`)
-* `PaymentGateway` (Зовнішній актор: Платіжний сервіс)
+2. **Сценарій 2: Конфлікт часу з уже існуючим бронюванням**
+   - **Given:** резидент (`Resident`) з активним профілем обрав простір (`Workspace`) та інтервал часу, який уже перетинається з наявним бронюванням (`Booking`).
+   - **When:** резидент намагається оформити бронювання на цей конфліктний інтервал.
+   - **Then:** система відхиляє створення бронювання через перетин часу, показує найближчі вільні слоти та не створює запис оплати.
 
----
+3. **Сценарій 3: Простір недоступний або не пройшла оплата**
+   - **Given:** резидент (`Resident`) обрав простір (`Workspace`) на вільний інтервал і бронювання (`Booking`) ще не переведено в активний стан.
+   - **When:** під час оформлення простір стає недоступним або оплата завершується помилкою чи скасуванням.
+   - **Then:** система не переводить бронювання в активний статус, фіксує стан оплати, пояснює причину та залишає слот вільним для повторної спроби.
 
-## 3. Sequence-діаграми за сценаріями
+## 2. Учасники взаємодії (узгоджені з моделлю 1-ї лаби)
+- **Resident** — користувач/резидент, який ініціює бронювання, обирає опцію та підтверджує оплату.
+- **WorkspaceService / Workspace** — перевірка доступності простору (`Workspace`) і вільних часових слотів.
+- **AmenityService / Amenity** — перевірка та прив'язка додаткової опції (`Amenity`) до бронювання.
+- **BookingService / Booking** — створення, підтвердження або скасування бронювання (`Booking`) та перевірка перетину слотів.
+- **PaymentService / Payment** — проведення та фіксація статусу оплати (`Payment`).
 
-### 3.1. Сценарій 1: Успішне бронювання робочого місця з оплатою
-```mermaid
-sequenceDiagram
-    actor Client
-    participant BookingController
-    participant WorkspaceService
-    participant BookingRepository
-    participant PaymentService
-    actor PaymentGateway
+## 3. Кроки кожного сценарію (фокус на обраному UC)
 
-    Client->>BookingController: submitBookingRequest(workspaceId, startTime, endTime, amenityId?)
-    activate BookingController
+### Сценарій 1: Успішне бронювання простору з опцією та оплатою
+1. `Resident` обирає простір (`Workspace`), часовий слот і за потреби опцію (`Amenity`).
+2. `BookingService` через `WorkspaceService` перевіряє, що слот вільний і не перетинається з існуючим `Booking`.
+3. Якщо обрано `Amenity`, `AmenityService` перевіряє доступність опції та додає її до розрахунку.
+4. `BookingService` створює чернетку/очікуючий запис `Booking`, а `PaymentService` виконує оплату (`Payment`).
+5. Після успішної оплати `BookingService` переводить `Booking` у підтверджений стан, прив'язує `Amenity` та повертає підтвердження `Resident`.
 
-    BookingController->>WorkspaceService: checkAvailability(workspaceId, startTime, endTime)
-    activate WorkspaceService
-    WorkspaceService->>BookingRepository: findOverlappingBookings(workspaceId, startTime, endTime)
-    activate BookingRepository
-    BookingRepository-->>WorkspaceService: emptyList()
-    deactivate BookingRepository
-    WorkspaceService->>WorkspaceService: calculateBasePrice(workspaceId, startTime, endTime)
-    WorkspaceService-->>BookingController: availabilityConfirmed(basePrice)
-    deactivate WorkspaceService
+### Сценарій 2: Конфлікт часу з уже існуючим бронюванням
+1. `Resident` надсилає запит на бронювання `Workspace` на заданий часовий слот.
+2. `BookingService` перевіряє доступність слоту та виявляє перетин із наявним `Booking`.
+3. Система не створює `Booking` і не викликає проведення `Payment`.
+4. `WorkspaceService` / `BookingService` підбирає найближчі вільні слоти та повертає `Resident` відмову з альтернативами.
 
-    opt Додано додаткову послугу (UC-3: Amenity)
-        BookingController->>WorkspaceService: attachAmenity(amenityId)
-        activate WorkspaceService
-        WorkspaceService-->>BookingController: updatedTotalPrice(totalPrice)
-        deactivate WorkspaceService
-    end
-
-    BookingController->>BookingRepository: createPendingBooking(residentId, workspaceId, startTime, endTime, totalPrice)
-    activate BookingRepository
-    BookingRepository-->>BookingController: bookingCreated(bookingId, status="PENDING")
-    deactivate BookingRepository
-
-    BookingController->>PaymentService: initiatePayment(bookingId, totalPrice)
-    activate PaymentService
-    PaymentService->>PaymentGateway: chargeCard(bookingId, totalPrice)
-    activate PaymentGateway
-    PaymentGateway-->>PaymentService: paymentSucceeded(transactionId)
-    deactivate PaymentGateway
-    PaymentService->>PaymentService: savePaymentRecord(bookingId, transactionId, status="PAID")
-    PaymentService-->>BookingController: paymentConfirmed(paymentId)
-    deactivate PaymentService
-
-    BookingController->>BookingRepository: updateBookingStatus(bookingId, "CONFIRMED")
-    activate BookingRepository
-    BookingRepository-->>BookingController: bookingConfirmed(bookingId)
-    deactivate BookingRepository
-
-    BookingController-->>Client: returnBookingConfirmation(bookingId, "CONFIRMED")
-    deactivate BookingController
+### Сценарій 3: Простір недоступний або не пройшла оплата
+1. `Resident` оформлює бронювання `Workspace` на обраний інтервал.
+2. `BookingService` готує запис `Booking` (ще не активний/не підтверджений) та запускає перевірку доступності / проведення `Payment`.
+3. Якщо простір став недоступним або оплата завершилась помилкою/скасуванням, `PaymentService` фіксує неуспішний/скасований статус `Payment`, а `BookingService` скасовує/не активує `Booking` і звільняє слот.
+4. `Resident` отримує зрозуміле повідомлення про причину, а слот залишається вільним для повторної спроби.
