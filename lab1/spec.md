@@ -5,12 +5,12 @@
 **Поза обсягом (Out of scope):** фізична схема БД (SQL DDL), зовнішні ключі (`FK`), первинні/унікальні ключі (`PK`/`UK`), індекси, тригери, бухгалтерський облік та управління персоналом.
 
 ## 2. Сутності та атрибути
-- **Resident (Резидент):** `id`, `full_name`, `email`, `phone`, `registered_at`.
-- **TariffPlan (Тарифний план):** `id`, `title`, `monthly_price`, `included_hours`.
-- **Workspace (Простір):** `id`, `code`, `type` (`open_space`, `dedicated_desk`, `meeting_room`), `capacity`, `hourly_rate`.
-- **Booking (Бронювання):** `id`, `start_time`, `end_time`, `status`, `total_cost`.
-- **Amenity (Додаткова опція):** `id`, `title`, `unit_price`.
-- **Payment (Оплата):** `id`, `amount`, `method`, `paid_at`, `status`.
+- **Resident (Резидент):** `full_name`, `email`, `phone`, `registered_at`.
+- **TariffPlan (Тарифний план):** `title`, `monthly_price`, `included_hours`.
+- **Workspace (Простір):** `code`, `type` (`open_space`, `dedicated_desk`, `meeting_room`), `capacity`, `hourly_rate`.
+- **Booking (Бронювання):** `start_time`, `end_time`, `status`, `total_cost`.
+- **Amenity (Додаткова опція):** `title`, `unit_price`.
+- **Payment (Оплата):** `amount`, `method`, `paid_at`, `status`.
 
 ## 3. Зв'язки та бізнес-правила
 - Один `Resident` може мати декілька `Booking` (1:N).
@@ -20,7 +20,7 @@
 - Кожне створене `Booking` має рівно один пов'язаний запис `Payment` (1:1) у межах спрощеної логічної моделі.
 
 ## 4. Критерії прийняття (Acceptance Criteria)
-1. Модель подана декларативно у форматі Mermaid `erDiagram` без SQL DDL та без фізичних позначень `PK` / `FK` / `UK` і зайвих `*_id` колонок.
+1. Модель подана декларативно у форматі Mermaid `erDiagram` без SQL DDL та без фізичних позначень `PK` / `FK` / `UK`, технічних `id` і зайвих `*_id` колонок.
 2. Усі сутності та атрибути відповідають розділу 2 цієї специфікації, без зайвої проміжної сутності `BookingAmenity`.
 3. Кардинальності зв'язків відповідають розділу 3 специфікації (зокрема `Booking` та `Payment` — `1:1`, `Booking` та `Amenity` — `M:N`).
 4. Модель приведена до третьої нормальної форми (3НФ), без транзитивних залежностей.
