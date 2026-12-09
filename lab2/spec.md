@@ -20,6 +20,7 @@ flowchart LR
     UC1 -. "<<include>>" .-> UC2
     UC1 -. "<<extend>>" .-> UC3
     Gateway --> UC4
+```
 
 ## 3. Сценарії використання у форматі Gherkin (UC-1)
 
