@@ -1,0 +1,61 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Listener" as Listener
+actor "Guest" as Guest
+actor "Registered User (Free)" as Free
+actor "Premium User" as Premium
+actor "Payment Service" as Payment
+
+Guest --|> Listener
+Free --|> Listener
+Premium --|> Free
+
+rectangle "Music Streaming Service" {
+  usecase "UC-01 Перегляд музичного каталогу" as UC01
+  usecase "UC-02 Пошук музики" as UC02
+  usecase "UC-03 Прослуховування музики" as UC03
+  usecase "UC-04 Реєстрація" as UC04
+  usecase "UC-05 Керування профілем" as UC05
+  usecase "UC-06 Керування плейлистами" as UC06
+  usecase "UC-07 Додавання треку до плейлиста" as UC07
+  usecase "UC-08 Керування обраними треками" as UC08
+  usecase "UC-09 Керування підписками на виконавців" as UC09
+  usecase "UC-10 Перегляд історії прослуховування" as UC10
+  usecase "UC-11 Збереження плейлиста" as UC11
+  usecase "UC-12 Керування обліковим записом" as UC12
+  usecase "UC-13 Оформлення Premium-підписки" as UC13
+  usecase "UC-14 Завантаження треку" as UC14
+  usecase "UC-15 Видалення треку з плейлиста" as UC15
+  usecase "Оплата Premium-підписки" as PaymentUC
+  usecase "Пропуск треку" as SkipUC
+}
+
+Listener --> UC01
+Listener --> UC02
+Listener --> UC03
+Listener --> SkipUC
+
+Guest --> UC04
+
+Free --> UC05
+Free --> UC06
+Free --> UC07
+Free --> UC08
+Free --> UC09
+Free --> UC10
+Free --> UC11
+Free --> UC12
+Free --> UC13
+Free --> UC15
+
+Premium --> UC14
+
+Free --> PaymentUC
+Payment --> PaymentUC
+
+UC13 ..> PaymentUC : <<include>>
+SkipUC ..> UC03 : <<extend>>
+
+@enduml
