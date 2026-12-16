@@ -1,0 +1,97 @@
+erDiagram
+    USER {
+        UUID id PK
+        string email UK
+        string username
+        timestamp created_at
+    }
+
+    ARTIST {
+        UUID id PK
+        string name
+    }
+
+    TRACK {
+        UUID id PK
+        string title
+    }
+
+    RELEASE {
+        UUID id PK
+        string title
+        string type
+        timestamp release_date
+    }
+
+    RELEASE_TRACK {
+        UUID id PK
+        UUID release_id FK
+        UUID track_id FK
+        int track_number
+    }
+
+    PLAYLIST {
+        UUID id PK
+        UUID user_id FK
+        string name
+        string cover
+        boolean is_public
+    }
+
+    PLAYLIST_TRACK {
+        UUID id PK
+        UUID playlist_id FK
+        UUID track_id FK
+        timestamp added_at
+    }
+
+    SAVED_PLAYLIST {
+        UUID id PK
+        UUID user_id FK
+        UUID playlist_id FK
+        timestamp saved_at
+    }
+
+    FAVORITE_TRACK {
+        UUID id PK
+        UUID user_id FK
+        UUID track_id FK
+        timestamp added_at
+    }
+
+    LISTENING_HISTORY {
+        UUID id PK
+        UUID user_id FK
+        UUID track_id FK
+        timestamp played_at
+    }
+
+    SUBSCRIPTION {
+        UUID id PK
+        UUID user_id FK
+        string type
+        timestamp start_date
+        timestamp end_date
+    }
+
+    USER ||--o{ PLAYLIST : creates
+    USER ||--o{ SUBSCRIPTION : has
+    USER ||--o{ SAVED_PLAYLIST : saves
+    PLAYLIST ||--o{ SAVED_PLAYLIST : saved_by
+
+    USER ||--o{ FAVORITE_TRACK : favorites
+    TRACK ||--o{ FAVORITE_TRACK : added_to
+
+    USER ||--o{ LISTENING_HISTORY : has
+    TRACK ||--o{ LISTENING_HISTORY : appears_in
+
+    USER }o--o{ ARTIST : follows
+
+    ARTIST }o--o{ TRACK : performs
+    ARTIST }o--o{ RELEASE : participates_in
+
+    RELEASE ||--|{ RELEASE_TRACK : contains
+    TRACK ||--o{ RELEASE_TRACK : included_in
+
+    PLAYLIST ||--o{ PLAYLIST_TRACK : contains
+    TRACK ||--o{ PLAYLIST_TRACK : added_to
