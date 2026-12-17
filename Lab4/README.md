@@ -1,5 +1,14 @@
 # Lab 4 — додавання треку до плейлиста (Activity Diagram)
 
+## Діаграма процесу
+
+![Activity Diagram — Додавання треку до плейлиста](activity.svg)
+
+## Вихідний код PlantUML
+
+<details>
+<summary>Переглянути код діаграми</summary>
+
 ```plantuml
 @startuml
 title Додавання треку до плейлиста
@@ -68,3 +77,5 @@ endif
 stop
 @enduml
 ```
+
+</details>
