@@ -9,16 +9,13 @@
 | `spec.md` | Специфікація: компоненти, інтерфейси, архітектурні рішення, критерії прийняття |
 | `model/component.puml` | Джерело діаграми (PlantUML) |
 | `model/component.svg` | Рендер діаграми |
-| `adr/ADR-0001.md` | Рішення щодо розділення системи на компоненти |
-| `adr/ADR-0002.md` | Рішення щодо відокремлення доступу до даних |
-| `adr/ADR-0003.md` | Рішення щодо зовнішньої платіжної системи |
-| `adr/ADR-0004.md` | Рішення щодо зберігання медіафайлів |
+| `adr/ADR-0001.md` | Обґрунтування вибору архітектурного стилю |
 | `ai/` | Промпти й відповіді AI |
 | `DEFENSE.md` | Захист: розбіжності, ключові рішення та перевірка |
 
 ## Як відрендерити
 
-SVG створено з `model/component.puml` рушієм PlantUML через Kroki:
+SVG створюється з `model/component.puml` рушієм PlantUML через Kroki:
 
 ```powershell
 curl.exe -X POST -H "Content-Type: text/plain" --data-binary "@lab5/model/component.puml" https://kroki.io/plantuml/svg -o lab5/model/component.svg
