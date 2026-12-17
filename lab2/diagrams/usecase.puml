@@ -35,6 +35,7 @@ rectangle "Music Streaming Service" {
 Listener --> UC01
 Listener --> UC02
 Listener --> UC03
+Listener --> SkipUC
 
 Guest --> UC04
 
