@@ -1,0 +1,152 @@
+
+@startuml
+title Music Streaming Service — Component Diagram
+
+left to right direction
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "User" as User
+
+package "Music Streaming Service" {
+
+    package "Presentation Layer" {
+        component "Web / Mobile UI" as UI
+        component "API Controller" as API
+    }
+
+    package "Business Layer" {
+        component "Auth Service" as Auth
+        component "User Service" as UserService
+        component "Catalog Service" as Catalog
+        component "Search Service" as Search
+        component "Playback Service" as Playback
+        component "Playlist Service" as Playlist
+        component "Library Service" as Library
+        component "Listening History Service" as History
+        component "Subscription Service" as Subscription
+        component "Download Service" as Download
+    }
+
+    package "Data Layer" {
+        component "Data Access Layer" as DAL
+        database "Database" as DB
+    }
+}
+
+package "External Systems" {
+    component "Payment Service" as Payment
+    component "Object Storage / CDN" as Storage
+    component "Device Local Storage" as LocalStorage
+}
+
+' User interaction
+User --> UI
+
+' Presentation interfaces
+interface "User Interface" as IUserInterface
+UI - IUserInterface
+API ..> IUserInterface
+
+interface "API" as IAPI
+API - IAPI
+
+' Business interfaces
+interface "Authentication API" as IAuth
+interface "User Management API" as IUser
+interface "Catalog API" as ICatalog
+interface "Search API" as ISearch
+interface "Playback API" as IPlayback
+interface "Playlist API" as IPlaylist
+interface "Library API" as ILibrary
+interface "History API" as IHistory
+interface "Subscription API" as ISubscription
+interface "Download API" as IDownload
+
+Auth - IAuth
+UserService - IUser
+Catalog - ICatalog
+Search - ISearch
+Playback - IPlayback
+Playlist - IPlaylist
+Library - ILibrary
+History - IHistory
+Subscription - ISubscription
+Download - IDownload
+
+API ..> IAuth
+API ..> IUser
+API ..> ICatalog
+API ..> ISearch
+API ..> IPlayback
+API ..> IPlaylist
+API ..> ILibrary
+API ..> IHistory
+API ..> ISubscription
+API ..> IDownload
+
+' Data access interface
+interface "Data Access API" as IDataAccess
+DAL - IDataAccess
+
+Auth ..> IDataAccess
+UserService ..> IDataAccess
+Catalog ..> IDataAccess
+Playlist ..> IDataAccess
+Library ..> IDataAccess
+History ..> IDataAccess
+Subscription ..> IDataAccess
+
+interface "Database Access" as IDatabase
+DB - IDatabase
+DAL ..> IDatabase
+
+' External integrations
+interface "Payment API" as IPayment
+Payment - IPayment
+Subscription ..> IPayment
+
+interface "Media Storage API" as IMedia
+Storage - IMedia
+Playback ..> IMedia
+Catalog ..> IMedia
+Download ..> IMedia
+
+interface "Local Storage API" as ILocal
+LocalStorage - ILocal
+Download ..> ILocal
+
+note right of Playlist
+  UC-07: Add track to playlist
+
+  addTrack(playlistId, trackId, userId)
+  findPlaylist(playlistId)
+  findTrack(trackId)
+  createPlaylistTrack(playlistId, trackId, addedAt)
+
+  Checks playlist ownership.
+  Allows duplicate tracks.
+end note
+
+note bottom of DB
+  Stores:
+  USER, ARTIST, TRACK, RELEASE,
+  RELEASE_TRACK, PLAYLIST,
+  PLAYLIST_TRACK, SAVED_PLAYLIST,
+  FAVORITE_TRACK, LISTENING_HISTORY,
+  SUBSCRIPTION
+end note
+
+note bottom of Subscription
+  UC-13:
+  Premium subscription
+  Payment handled externally.
+end note
+
+note bottom of Download
+  UC-14:
+  Offline track download
+end note
+
+@enduml
