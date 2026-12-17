@@ -1,4 +1,3 @@
-
 @startuml
 title Music Streaming Service — Component Diagram
 
@@ -10,12 +9,10 @@ skinparam shadowing false
 actor "User" as User
 
 package "Music Streaming Service" {
-
     package "Presentation Layer" {
         component "Web / Mobile UI" as UI
         component "API Controller" as API
     }
-
     package "Business Layer" {
         component "Auth Service" as Auth
         component "User Service" as UserService
@@ -28,7 +25,6 @@ package "Music Streaming Service" {
         component "Subscription Service" as Subscription
         component "Download Service" as Download
     }
-
     package "Data Layer" {
         component "Data Access Layer" as DAL
         database "Database" as DB
@@ -77,6 +73,7 @@ API ..> IPlaylist
 API ..> ILibrary
 API ..> IHistory
 API ..> ISubscription
+Playback ..> ISubscription
 API ..> IDownload
 
 ' Data access
