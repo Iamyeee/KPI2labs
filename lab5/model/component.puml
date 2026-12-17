@@ -43,14 +43,7 @@ package "External Systems" {
 
 ' User interaction
 User --> UI
-
-' Presentation interfaces
-interface "User Interface" as IUserInterface
-UI - IUserInterface
-API ..> IUserInterface
-
-interface "API" as IAPI
-API - IAPI
+UI --> API
 
 ' Business interfaces
 interface "Authentication API" as IAuth
@@ -86,17 +79,20 @@ API ..> IHistory
 API ..> ISubscription
 API ..> IDownload
 
-' Data access interface
+' Data access
 interface "Data Access API" as IDataAccess
 DAL - IDataAccess
 
 Auth ..> IDataAccess
 UserService ..> IDataAccess
 Catalog ..> IDataAccess
+Search ..> IDataAccess
+Playback ..> IDataAccess
 Playlist ..> IDataAccess
 Library ..> IDataAccess
 History ..> IDataAccess
 Subscription ..> IDataAccess
+Download ..> IDataAccess
 
 interface "Database Access" as IDatabase
 DB - IDatabase
