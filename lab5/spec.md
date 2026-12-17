@@ -41,8 +41,6 @@
 
 ## 5. Інтерфейси (provided → хто потребує)
 
-- **IUserInterface**: Web / Mobile UI → Користувач.
-- **IAPI**: API Controller → Web / Mobile UI.
 - **IAuthentication**: Auth Service → API Controller.
 - **IUserManagement**: User Service → API Controller.
 - **ICatalog**: Catalog Service → API Controller.
